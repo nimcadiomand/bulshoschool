@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  name      String
+  role      Role
+  teacherId Int?     @unique
+  studentId Int?     @unique
+  teacher   Teacher? @relation(fields: [teacherId], references: [id])
+  student   Student? @relation(fields: [studentId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  name      String
+  class     String
+  gender    String
+  phone     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?
+  exams     Exam[]
+}
+
+model Teacher {
+  id            Int      @id @default(autoincrement())
+  name          String
+  subject       String
+  gender        String
+  phone         String
+  periods       Int      @default(0)
+  ratePerPeriod Float    @default(15)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User?
+}
+
+model Subject {
+  id        Int      @id @default(autoincrement())
+  name      String
+  teacher   String
+  className String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Class {
+  id          Int      @id @default(autoincrement())
+  name        String
+  studentName String
+  teacherName String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Exam {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  subject   String
+  score     Float
+  grade     String
+  examDate  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
